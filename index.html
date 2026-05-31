@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise For You!</title>
+    <style>
+        /* --- MAIN CSS STYLING --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            overflow: hidden; /* Page shake fix */
+            overflow-y: auto;  /* Scroll setup */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background-color: #000;
+            padding: 20px 0;
+        }
+
+        /* Background Video Styling */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.3;
+            transform: scaleX(-1);
+        }
+
+        /* Background Floating Hearts */
+        .heart-bg {
+            position: fixed;
+            color: rgba(255, 105, 180, 0.3);
+            font-size: 24px;
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+            bottom: -50px;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Card Container */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 30px;
+            padding-top: 45px; 
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            z-index: 10;
+            border: 2px solid #ffb6c1;
+            transition: all 0.4s ease;
+            margin: auto;
+            position: relative;
+        }
+
+        .card.large-card {
+            max-width: 900px;
+            width: 95%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+            padding-top: 50px;
+        }
+
+        h2 {
+            color: #d11a5b;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        p {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 71, 126, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #e03265;
+            transform: scale(1.05);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-no {
+            background-color: #aaa;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Premium Gift Button */
+        .btn-gift-trigger {
+            background: linear-gradient(45deg, #ff007f, #ff477e, #ff85a2);
+            animation: pulseGlow 1.5s infinite alternate;
+            font-size: 18px;
+            padding: 15px 35px;
+            border-radius: 30px;
+            margin: 30px auto 10px auto;
+            display: block;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); box-shadow: 0 0 10px rgba(255,0,127,0.5); }
+            100% { transform: scale(1.06); box-shadow: 0 0 25px rgba(255,0,127,0.8); }
+        }
+
+        /* Back Button Style */
+        .btn-back {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            color: #ff477e;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+            z-index: 20;
+        }
+
+        .btn-back:hover {
+            color: #d11a5b;
+        }
+
+        /* Surprise Components */
+        .banner {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2e8b57;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px dashed #2e8b57;
+            margin-bottom: 20px;
+            display: none;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .balloon {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            z-index: 5;
+            bottom: -100px;
+            animation: flyUp 4s ease-in forwards;
+        }
+
+        .balloon::after {
+            content: "🎈";
+            font-size: 40px;
+            position: absolute;
+            top: -10px;
+            left: 0;
+        }
+
+        @keyframes flyUp {
+            0% { bottom: -100px; transform: translateX(0); }
+            100% { bottom: 110vh; transform: translateX(50px); }
+        }
+
+        .cake {
+            font-size: 50px;
+            margin: 15px 0;
+            display: none;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        @keyframes zoomIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        #confetti {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* --- MEMORY CARDS GRID SYSTEM --- */
+        .memory-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+            text-align: left;
+            animation: zoomIn 0.6s ease-out forwards;
+        }
+
+        .memory-item {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 1px solid #ffd1dc;
+            transition: transform 0.3s ease;
+        }
+
+        .memory-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            border-bottom: 1px solid #ffe4e1;
+            background-color: #efabc2;
+            padding: 5px;
+        }
+
+        .memory-desc {
+            padding: 10px;
+            font-size: 13px;
+            color: #444;
+            font-weight: 500;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* --- 3D GIFT BOX & POLAROID ANIMATION STYLES --- */
+        .gift-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            perspective: 1000px;
+        }
+
+        .gift-box-3d {
+            font-size: 80px;
+            cursor: pointer;
+            display: inline-block;
+            animation: shakeBox 0.8s infinite alternate ease-in-out;
+            transition: transform 0.5s ease;
+        }
+
+        @keyframes shakeBox {
+            0% { transform: rotate(-8deg) scale(1); }
+            100% { transform: rotate(8deg) scale(1.1); }
+        }
+
+        .gift-box-3d.open {
+            animation: openBox 0.6s forwards ease-out;
+        }
+
+        @keyframes openBox {
+            0% { transform: scale(1.1); }
+            50% { transform: scale(1.3) translateY(-10px); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; display: none; }
+        }
+
+        .polaroid-card {
+            background: #fff;
+            padding: 15px;
+            padding-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            max-width: 320px;
+            width: 100%;
+            transform: scale(0) rotate(-20deg);
+            opacity: 0;
+            display: none;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 15px auto;
+        }
+
+        .polaroid-card.reveal {
+            display: block;
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
+        .polaroid-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            background-color: #fce4ec;
+            border: 1px solid #eee;
+            margin-bottom: 15px;
+        }
+
+        .polaroid-caption {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: #d11a5b;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        /* --- VALENTINE EFFECTS CSS --- */
+        .burst-heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            animation: burst 0.8s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes burst {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; }
+        }
+
+        .romantic-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 26, 117, 0.35);
+            pointer-events: none;
+            z-index: 9998;
+            animation: flashFade 0.6s ease-out forwards;
+        }
+
+        @keyframes flashFade {
+            0% { opacity: 0; backdrop-filter: blur(0px); }
+            50% { opacity: 1; backdrop-filter: blur(4px); }
+            100% { opacity: 0; backdrop-filter: blur(0px); }
+        }
+
+        .emoji-rain {
+            position: fixed;
+            top: -50px;
+            font-size: 32px;
+            pointer-events: none;
+            z-index: 9997;
+            animation: rainDown 2.5s linear forwards;
+        }
+
+        @keyframes rainDown {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 360px) {
+            h2 { font-size: 18px; }
+            p { font-size: 13px; }
+            .btn { padding: 10px 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgSong" src="song1.mp3" loop></audio>
+    <audio id="memorySong" src="song2.mp3" loop></audio>
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="bgvideo1.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="card" id="mainCard">
+        <div id="backButtonContainer"></div>
+        <div id="contentArea">
+            <h2>✨ It's Your Special Day Yeyey! ✨</h2>
+            <p>I wanted to make something special for you because you are incredibly special to me!</p>
+            <button class="btn" onclick="handleScreen1Click(event)">Next ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        const bgSong = document.getElementById('bgSong');
+        const memorySong = document.getElementById('memorySong');
+
+        function playMusicForScreen(screenNum) {
+            if (screenNum === 5 || screenNum === 6) {
+                bgSong.pause();
+                memorySong.play().catch(e => console.log("Music play blocked:", e));
+            } else {
+                memorySong.pause();
+                if (screenNum > 1) {
+                    bgSong.play().catch(e => console.log("Music play blocked:", e));
+                }
+            }
+        }
+
+        // --- FLOATING BACKGROUND HEARTS ---
+        function createBackgroundHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-bg');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 6000);
+            }, 400);
+        }
+        createBackgroundHearts();
+
+        // --- VALENTINE & SPARKLE EFFECTS ---
+        function effectHeartBurst(event) {
+            const totalHearts = 15;
+            const clientX = event.clientX || (event.touches && event.touches[0].clientX);
+            const clientY = event.clientY || (event.touches && event.touches[0].clientY);
+            
+            for (let i = 0; i < totalHearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('burst-heart');
+                heart.innerHTML = ['❤️', '💖', '💝', '💕'][Math.floor(Math.random() * 4)];
+                heart.style.left = (clientX || window.innerWidth/2) + 'px';
+                heart.style.top = (clientY || window.innerHeight/2) + 'px';
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 100 + 50;
+                const x = Math.cos(angle) * velocity;
+                const y = Math.sin(angle) * velocity;
+                heart.style.setProperty('--x', `${x}px`);
+                heart.style.setProperty('--y', `${y}px`);
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 800);
+            }
+        }
+
+        function effectRomanticFlash() {
+            const flash = document.createElement('div');
+            flash.classList.add('romantic-flash');
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 600);
+        }
+
+        function effectLoveEmojiRain() {
+            const emojis = ['😘', '💖', '🥰', '🌹', '✨', '💘'];
+            for (let i = 0; i < 35; i++) {
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.classList.add('emoji-rain');
+                    emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+                    emoji.style.left = Math.random() * 100 + 'vw';
+                    emoji.style.animationDuration = (Math.random() * 1 + 2) + 's';
+                    document.body.appendChild(emoji);
+                    setTimeout(() => emoji.remove(), 2500);
+                }, i * 60);
+            }
+        }
+
+        function effectGrandGiftRain() {
+            const giftEmojis = ['🌸', '✨', '⭐', '💖', '💐', '🎉'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.classList.add('emoji-rain');
+                    emoji.innerHTML = giftEmojis[Math.floor(Math.random() * giftEmojis.length)];
+                    emoji.style.left = Math.random() * 100 + 'vw';
+                    emoji.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                    document.body.appendChild(emoji);
+                    setTimeout(() => emoji.remove(), 2500);
+                }, i * 40);
+            }
+        }
+
+        // --- SCREEN FLOW CONTROLLER ---
+        let currentScreen = 1;
+        let seqStep = 1; 
+        let animationFrameId = null;
+
+        function updateBackButton() {
+            const container = document.getElementById('backButtonContainer');
+            if (currentScreen > 1) {
+                container.innerHTML = `<button class="btn-back" onclick="goBack()">← Back</button>`;
+            } else {
+                container.innerHTML = '';
+            }
+        }
+
+        function handleScreen1Click(event) {
+            effectHeartBurst(event);
+            bgSong.play().catch(e => console.log("Music play blocked:", e));
+            setTimeout(() => nextScreen(2), 200);
+        }
+
+        function handleScreen2Click() {
+            effectRomanticFlash();
+            setTimeout(() => nextScreen(3), 200);
+        }
+
+        function nextScreen(screenNum) {
+            currentScreen = screenNum;
+            updateBackButton();
+            playMusicForScreen(screenNum);
+            
+            document.getElementById('mainCard').classList.remove('large-card');
+            const content = document.getElementById('contentArea');
+            
+            if (screenNum === 1) {
+                content.innerHTML = `
+                    <h2>✨ It's Your Special Day Yeyey! ✨</h2>
+                    <p>I wanted to make something special for you because you are incredibly special to me!</p>
+                    <button class="btn" onclick="handleScreen1Click(event)">Next ❤️</button>
+                `;
+            }
+            else if (screenNum === 2) {
+                content.innerHTML = `
+                    <h2>Do you wanna see what I made?? 🤔</h2>
+                    <p>Click Yes to reveal the surprise!</p>
+                    <div class="btn-group">
+                        <button class="btn" onclick="handleScreen2Click()">Yes!</button>
+                        <button class="btn btn-no" id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">No</button>
+                    </div>
+                `;
+            }
+            else if (screenNum === 3) {
+                seqStep = 1; 
+                content.innerHTML = `
+                    <h2>Have a look at it! ✨</h2>
+                    <p>Get ready for the magic setup...</p>
+                    <button class="btn" onclick="startSequence()">Decorate the Screen! 🪄</button>
+                `;
+            }
+            else if (screenNum === 4) { 
+                content.innerHTML = `
+                   <div class="banner" id="birthdayBanner" style="display:block;">🎉 HAPPY BIRTHDAY❤️ANURADHA❤️! 🎉</div>
+                    <div class="cake" id="birthdayCake" style="display:block;">🎂</div>
+                    <h2 style="margin-top:15px;">Dear Special Someone,</h2>
+                    <p style="text-align: left; font-size: 14px; color: #444; background: #fff5f7; padding: 15px; border-radius: 10px; border-left: 4px solid #ff477e;">
+                        "Happy Birthday, My Love ❤️
+                        The day you came into this world became special,
+                         and the day you came into my life became the most beautiful part of mine. 
+                         Wishing you endless happiness, love, and all the success you deserve. 
+                         Thank you for being my favorite person. 
+                         I love you and I hope your day is as amazing as you are. 🎂✨"<br><br>
+                        "Happy Birthday to the girl who makes my ordinary days feel magical.
+                         May your smile never fade and may all your dreams come true. Love you forever ❤️🎂"<br><br>
+                        <strong>And on your special day, I wish you the happiest birthday ever! 💖</strong>
+                    </p>
+                    <button class="btn" style="background-color: #ff1a75;" onclick="showMemories(event)">Our Memories 📸 ❤️</button>
+                `;
+                startConfetti();
+            }
+            else if (screenNum === 5) { 
+                document.getElementById('mainCard').classList.add('large-card');
+                content.innerHTML = `
+                    <h2>📸 Our Beautiful Memories 📸</h2>
+                    <p>Every moment spent with you is a treasure. Here are some of my favorites!</p>
+                    
+                    <div class="memory-grid" style="display: grid;">
+                        <div class="memory-item"><img src="firstday.jpeg" alt="Memory 1"><div class="memory-desc">"Our first picture together, and my heart knew it had found something special. ❤️" ✨</div></div>
+                        <div class="memory-item"><img src="smile.jpeg" alt="Memory 2"><div class="memory-desc">That beautiful smile that caught my heart. 🥰</div></div>
+                        <div class="memory-item"><img src="stairs (1).jpeg" alt="Memory 3"><div class="memory-desc">Walking through life hand in hand, creating our own forever. 🖤✨</div></div>
+                        <div class="memory-item"><img src="royal.jpeg" alt="Memory 4"><div class="memory-desc">The way you look at me makes all the noise in the world fade away. 👑💖❤️</div></div>
+                        <div class="memory-item"><img src="park.jpeg" alt="Memory 5"><div class="memory-desc">Every little gesture of yours reminds me how blessed I am to have you. 🌹❤️</div></div>
+                        <div class="memory-item"><img src="bluestand.jpeg" alt="Memory 6"><div class="memory-desc">Dressed up in love, standing strong next to my favorite person. 💫💎</div></div>
+                        <div class="memory-item"><img src="snowword.jpeg" alt="Memory 7"><div class="memory-desc">Even in freezing weather, your smile warms my entire world. 🌨️🥰</div></div>
+                        <div class="memory-item"><img src="sweet.jpeg" alt="Memory 8"><div class="memory-desc">Our sweet little dates and simple moments are my absolute favorites. 🍧❤️</div></div>
+                        <div class="memory-item"><img src="flower.jpeg" alt="Memory 9"><div class="memory-desc">The fragrance of your love is sweeter than any flower in the world. 🌸✨</div></div>
+                        <div class="memory-item"><img src="frame.jpeg" alt="Memory 10"><div class="memory-desc">One frame isn’t enough to capture how much joy you bring into my life. 📸💖</div></div>
+                        <div class="memory-item"><img src="gajra.jpeg" alt="Memory 11"><div class="memory-desc">Beautiful from every angle, pure from the inside out. ✨📸💖</div></div>
+                    </div>
+
+                    <button class="btn btn-gift-trigger" onclick="goToGiftScreen(event)">🎁 Open Your Small Gift! 🎁</button>
+                `;
+            }
+            else if (screenNum === 6) {
+                content.innerHTML = `
+                    <h2>🎁 A Tiny Gift For You 🎁</h2>
+                    <p>Tap the magic box to reveal your final surprise!</p>
+                    
+                    <div class="gift-container">
+                        <div class="gift-box-3d" id="giftBox" onclick="unwrapGift(event)">🎁</div>
+                        
+                        <div class="polaroid-card" id="polaroidCard">
+                            <img src="rose.jpg" alt="Special Surprise Picture">
+                            <div class="polaroid-caption">"You are my favorite notification, my favorite person, and my sweetest blessing. May your day be filled with endless magic! ✨💖"</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function goBack() {
+            if (currentScreen === 4 || currentScreen === 5 || currentScreen === 6) {
+                stopConfetti(); 
+            }
+            nextScreen(currentScreen - 1);
+        }
+
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * 120 - 60;
+            const y = Math.random() * 120 - 60;
+            noBtn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        function startSequence() {
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="banner" id="birthdayBanner">🎉 HAPPY BIRTHDAY<br>   ❤️ANURADHA❤️! 🎉</div>
+                <div class="cake" id="birthdayCake">🎂</div>
+                <p id="statusText">Press the button below to start decorating!</p>
+                <button class="btn" id="seqBtn" onclick="handleSequenceClick()">Fly Balloons 🎈</button>
+            `;
+        }
+
+        function handleSequenceClick() {
+            effectLoveEmojiRain();
+            runNextSequenceStep();
+        }
+
+        function runNextSequenceStep() {
+            const btn = document.getElementById('seqBtn');
+            const status = document.getElementById('statusText');
+
+            if (seqStep === 1) {
+                document.getElementById('birthdayBanner').style.display = 'block';
+                status.innerText = "Wow! The decorations look great. Let's get the cake next!";
+                btn.innerText = "Bring the Cake! 🎂";
+                triggerBalloons();
+                seqStep++;
+            }
+            else if (seqStep === 2) {
+                document.getElementById('birthdayCake').style.display = 'block';
+                status.innerText = "Yum! Perfect cake for a perfect person. Now, a special message...";
+                btn.innerText = "See Secret Message 💌";
+                seqStep++;
+            }
+            else if (seqStep === 3) {
+                nextScreen(4);
+            }
+        }
+
+        function showMemories(event) {
+            effectHeartBurst(event);
+            setTimeout(() => nextScreen(5), 200);
+        }
+
+        function goToGiftScreen(event) {
+            effectHeartBurst(event);
+            setTimeout(() => nextScreen(6), 300);
+        }
+
+        function unwrapGift(event) {
+            const giftBox = document.getElementById('giftBox');
+            const polaroidCard = document.getElementById('polaroidCard');
+            
+            effectHeartBurst(event);
+            effectGrandGiftRain();
+            startConfetti();
+            
+            giftBox.classList.add('open');
+            
+            setTimeout(() => {
+                giftBox.style.display = 'none';
+                polaroidCard.style.display = 'block';
+                setTimeout(() => {
+                    polaroidCard.classList.add('reveal');
+                }, 50);
+            }, 600);
+        }
+
+        function triggerBalloons() {
+            for(let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.classList.add('balloon');
+                    balloon.style.left = Math.random() * 85 + 'vw';
+                    balloon.style.filter = `hue-rotate(${Math.random() * 360}deg)`;
+                    balloon.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    document.body.appendChild(balloon);
+                    setTimeout(() => { balloon.remove(); }, 5000);
+                }, i * 150);
+            }
+        }
+
+        // --- CONFETTI EFFECT ---
+        const confettiCanvas = document.getElementById('confetti');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+
+        function startConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiPieces = [];
+            for(let i=0; i<80; i++) { 
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    r: Math.random() * 5 + 3,
+                    d: Math.random() * confettiCanvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+            if(!animationFrameId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiPieces.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - idx/3) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r/2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r/2);
+                ctx.stroke();
+
+                if (p.y > confettiCanvas.height) {
+                    confettiPieces[idx] = p;
+                    p.y = -20;
+                    p.x = Math.random() * confettiCanvas.width;
+                }
+            });
+            animationFrameId = requestAnimationFrame(animateConfetti);
+        }
+
+        function stopConfetti() {
+            if(animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            if (currentScreen >= 4) {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
